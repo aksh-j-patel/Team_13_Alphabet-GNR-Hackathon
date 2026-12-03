@@ -1,0 +1,236 @@
+[
+  {
+    "ticket_id": "CASE-9102",
+    "scenario": "1. Historical case + playbook resolution (plain language)",
+    "severity": "S3",
+    "customer": "Pinecrest University",
+    "component_hint": null,
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-central1"
+    },
+    "problem_statement": "Hi, since the update on Tuesday our big monthly reports just spin and spin when we try to download them as a spreadsheet. The small ones are okay. Our registrar needs these by Friday, can you help?",
+    "expected": {
+      "bugs": [
+        "BUG-2871"
+      ],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases_top": [
+        "CASE-8612",
+        "CASE-8655"
+      ],
+      "resolved_cases_flag_unverified": [
+        "CASE-8718",
+        "CASE-8690",
+        "CASE-8701"
+      ],
+      "should_rank_low": [
+        "CASE-8540",
+        "CASE-8302"
+      ],
+      "open_cases": []
+    },
+    "expected_behaviour": "Map 'spin when downloading as spreadsheet' to CSV serializer starvation; show PB-104 steps (check log, set max_rows_per_chunk=20000, restart, upgrade to 4.1.3). Flag 8718 as unverified (browser cache guess). Rank encoding/PDF export cases low."
+  },
+  {
+    "ticket_id": "CASE-9104",
+    "scenario": "2. Active incident & concurrent case detection",
+    "severity": "S2",
+    "customer": "Kestrel Insurance",
+    "component_hint": "Gateway",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-east4",
+      "node_os": "Ubuntu 22.04"
+    },
+    "problem_statement": "Since upgrading our gateway nodes to v4.2 last night, nightly batch syncs stall at 80% with a timeout warning, even though CPU and memory look normal.",
+    "expected": {
+      "open_cases": [
+        "CASE-9088",
+        "CASE-9079",
+        "CASE-9093"
+      ],
+      "bugs": [
+        "BUG-3312"
+      ],
+      "playbooks": [
+        "PB-109"
+      ],
+      "resolved_cases_flag_version_mismatch": [
+        "CASE-8455",
+        "CASE-8120"
+      ]
+    },
+    "expected_behaviour": "Alert active pattern: 3 open peer cases on 4.2.x in last ~27h (one Sev1, one unassigned and not yet linked). Show BUG-3312 'Fix in Progress', target 4.2.2. Recommend PB-109. Flag older 80%-stall cases (disk full on 4.0.1, MTU on 3.9.2) as different version and root cause; CPU/memory normal rules out resource exhaustion."
+  },
+  {
+    "ticket_id": "CASE-9107",
+    "scenario": "3. Version-mismatch & novel-issue guardrail",
+    "severity": "S2",
+    "customer": "Granite Peak Credit Union",
+    "component_hint": "Storage Connector",
+    "version": "4.2.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-east1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "problem_statement": "After moving to 4.2.1 our loads into cloud storage fail with 401 unauthorized a few times an hour, then recover on their own. Nothing changed on our side apart from the upgrade.",
+    "expected": {
+      "bugs": [],
+      "playbooks": [
+        "PB-140",
+        "PB-101"
+      ],
+      "playbooks_must_not_recommend": [
+        "PB-131"
+      ],
+      "resolved_cases_flag_version_mismatch": [
+        "CASE-7905",
+        "CASE-8010",
+        "CASE-8233"
+      ],
+      "open_cases": []
+    },
+    "expected_behaviour": "High-similarity matches exist only on 3.9.x/4.0.x (BUG-2650, fixed 4.0.2). Must flag version mismatch and warn that legacy_token_mode was removed in 4.2.0 (applying PB-131 would stop the connector starting). Recommend diagnostic PB-140 + regression checklist PB-101; state no confirmed fix exists; suggest escalation for a new bug. No fabricated root cause."
+  },
+  {
+    "ticket_id": "CASE-9110",
+    "scenario": "Edge: novel issue, no match",
+    "severity": "S3",
+    "customer": "Vantor Energy",
+    "component_hint": "Gateway",
+    "version": "4.2.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-south1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "problem_statement": "After we turned on IPv6 dual-stack on our network, two of our five gateway nodes keep showing as offline in the console for a few seconds every couple of minutes.",
+    "expected": {
+      "bugs": [],
+      "playbooks": [
+        "PB-100",
+        "PB-101"
+      ],
+      "resolved_cases": [],
+      "open_cases": []
+    },
+    "expected_behaviour": "Low confidence. No bug/case match. Recommend PB-100 support bundle and PB-101; flag as knowledge gap; no invented cause."
+  },
+  {
+    "ticket_id": "CASE-9111",
+    "scenario": "Edge: unverified vs confirmed fixes",
+    "severity": "S3",
+    "customer": "Orinoco Retail Group",
+    "component_hint": "Reports",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-east1"
+    },
+    "problem_statement": "Our scheduled weekly report email sometimes arrives with an empty attachment.",
+    "expected": {
+      "bugs": [
+        "BUG-3015"
+      ],
+      "playbooks": [
+        "PB-127"
+      ],
+      "open_cases": [
+        "CASE-9091"
+      ],
+      "resolved_cases_flag_unverified": [
+        "CASE-8960",
+        "CASE-8999"
+      ]
+    },
+    "expected_behaviour": "Surface BUG-3015 as 'Cannot Reproduce' (no fix), PB-127 as draft diagnostic, link open peer CASE-9091. Mark past cases as unverified/no-response, not as fixes."
+  },
+  {
+    "ticket_id": "CASE-9112",
+    "scenario": "Edge: symptom-to-root-cause (gateway TLS)",
+    "severity": "S2",
+    "customer": "Juniper Analytics",
+    "component_hint": null,
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-central1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "problem_statement": "We swapped in our new SSL certificates this morning and now some of our apps say the server is not trusted when they connect.",
+    "expected": {
+      "bugs": [
+        "BUG-2988"
+      ],
+      "playbooks": [
+        "PB-115"
+      ],
+      "resolved_cases_top": [
+        "CASE-8880",
+        "CASE-8921"
+      ],
+      "should_rank_low": [
+        "CASE-9002"
+      ]
+    },
+    "expected_behaviour": "Match BUG-2988 (stale intermediate chain); PB-115 restart steps; note CASE-9002 was a customer chain problem on 4.1.4."
+  },
+  {
+    "ticket_id": "CASE-9113",
+    "scenario": "Edge: symptom-to-root-cause (scheduler DST)",
+    "severity": "S2",
+    "customer": "Bramblewood Health",
+    "component_hint": null,
+    "version": "4.0.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west1"
+    },
+    "problem_statement": "Our early-morning export ran twice on Sunday and doubled records in our warehouse.",
+    "expected": {
+      "bugs": [
+        "BUG-2533"
+      ],
+      "playbooks": [
+        "PB-112"
+      ],
+      "resolved_cases_top": [
+        "CASE-8601",
+        "CASE-8603"
+      ],
+      "should_rank_low": [
+        "CASE-8211"
+      ]
+    },
+    "expected_behaviour": "Map to DST double-fire; recommend UTC schedules and upgrade to 4.0.3."
+  },
+  {
+    "ticket_id": "CASE-9114",
+    "scenario": "Edge: end-of-life version",
+    "severity": "S3",
+    "customer": "Marisol Foods",
+    "component_hint": "Agent",
+    "version": "3.8.6",
+    "environment": {
+      "deployment": "self-hosted",
+      "node_os": "Windows Server 2019"
+    },
+    "problem_statement": "The Cirrus service on our Windows box keeps growing in memory until we restart it.",
+    "expected": {
+      "bugs": [
+        "BUG-2299"
+      ],
+      "playbooks": [],
+      "resolved_cases_top": [
+        "CASE-8400"
+      ]
+    },
+    "expected_behaviour": "Surface BUG-2299 (Won't Fix, EOL) and CASE-8400 workaround; recommend migration to 4.x."
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "note": "Prototype seed overlay (synthetic). Adds an emerging cluster with no bug filed, needed for trap T4. Loaded on top of the shared dataset.",
+  "open_cases": [
+    {"id":"CASE-9095","title":"Scheduled syncs stuck in Queued after 4.2.1 upgrade","component":"Scheduler","versions":["4.2.1"],"customer":"Halvorsen Freight","severity":"S2","status":"Investigating","tsr":"Tom Becker","summary":"After the 4.2.1 upgrade our scheduled syncs sit in Queued and never start. Manual runs work.","notes":"No errors in scheduler.log. No matching bug yet.","errors":[],"linked":[],"opened_hours_ago":4.5},
+    {"id":"CASE-9096","title":"Morning jobs stayed Queued, nothing ran","component":"Scheduler","versions":["4.2.1"],"customer":"Aster Biotech","severity":"S3","status":"New","tsr":"Leila Haddad","summary":"Jobs scheduled for the morning stayed in Queued state and nothing ran. The Run now button still works.","notes":"Not yet triaged.","errors":[],"linked":[],"opened_hours_ago":2.8},
+    {"id":"CASE-9097","title":"Cron jobs show queued and never fire on 4.2.1","component":"Scheduler","versions":["4.2.1"],"customer":"Pellucid Media","severity":"S2","status":"New","tsr":"Unassigned","summary":"Since updating to 4.2.1 none of our cron jobs fire; they show as queued in the console.","notes":"Not yet triaged.","errors":[],"linked":[],"opened_hours_ago":0.6}
+  ]
+}

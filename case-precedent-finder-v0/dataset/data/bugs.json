@@ -1,0 +1,263 @@
+[
+  {
+    "bug_id": "BUG-2871",
+    "component": "Reports",
+    "priority": "P1",
+    "status": "Fixed",
+    "title": "Thread-pool starvation in CSV serializer for exports exceeding ~50k rows",
+    "affected_versions": [
+      "4.1.0",
+      "4.1.1",
+      "4.1.2"
+    ],
+    "fixed_in": "4.1.3",
+    "description": "ExportWorkerPool uses a bounded pool (size 8) shared between row serialization and S3-style multipart flush. For result sets above ~50k rows the flush tasks block waiting on serializer tasks that are themselves queued behind them, starving the pool. Export job never transitions out of RUNNING; HTTP request is held open until the LB idle timeout.",
+    "error_signatures": [
+      "ExportWorkerPool: queue saturated (8/8 active, 0 idle)",
+      "WARN CsvSerializer - flush wait exceeded 30000ms",
+      "504 Gateway Timeout on /api/v2/reports/export"
+    ],
+    "workaround": "Set reports.export.max_rows_per_chunk=20000 and restart reporting-svc; or upgrade to 4.1.3.",
+    "created_at": "2025-10-21",
+    "updated_at": "2025-11-14",
+    "linked_playbooks": [
+      "PB-104"
+    ]
+  },
+  {
+    "bug_id": "BUG-3312",
+    "component": "Batch Sync",
+    "priority": "P1",
+    "status": "Fix in Progress",
+    "title": "Connection pool exhaustion in v4.2 async batch worker under high latency",
+    "affected_versions": [
+      "4.2.0",
+      "4.2.1"
+    ],
+    "fixed_in": null,
+    "target_fix": "4.2.2 (ETA 2026-12-10, not committed)",
+    "description": "4.2 moved batch workers to the async I/O runtime. Upstream connections are no longer released when a commit acknowledgement exceeds 5s RTT; pool (default max 32) drains as the job reaches the final commit phase (~75-85% progress). Workers then block on PoolTimeoutException and the job is marked STALLED. Host CPU/memory remain nominal because threads are parked, not busy.",
+    "error_signatures": [
+      "PoolTimeoutException: Timeout waiting for idle connection (32/32 leased)",
+      "BatchWorker[async] commit ack RTT > 5000ms",
+      "job_state=STALLED progress=0.8"
+    ],
+    "workaround": "See PB-109: raise gateway.batch.pool.max_connections to 128 and set gateway.batch.worker.mode=sync until 4.2.2.",
+    "created_at": "2026-12-01",
+    "updated_at": "2026-12-03",
+    "linked_playbooks": [
+      "PB-109"
+    ]
+  },
+  {
+    "bug_id": "BUG-2650",
+    "component": "Storage Connector",
+    "priority": "P2",
+    "status": "Fixed",
+    "title": "OAuth refresh-token race in StorageConnector legacy TokenCache",
+    "affected_versions": [
+      "3.9.0",
+      "3.9.1",
+      "3.9.2",
+      "3.9.3",
+      "4.0.0",
+      "4.0.1"
+    ],
+    "fixed_in": "4.0.2",
+    "description": "Concurrent requests near access-token expiry (60 min) each trigger refresh; the second refresh invalidates the first token while it is still in use, producing intermittent 401s for ~1-2 min every hour. Fixed by single-flight refresh in TokenCache.",
+    "error_signatures": [
+      "401 UNAUTHENTICATED: Request had invalid authentication credentials",
+      "TokenCache: refresh already in flight, token generation mismatch",
+      "StorageConnector write failed after 3 retries"
+    ],
+    "workaround": "Set connector.auth.legacy_token_mode=true (serializes refresh) or upgrade to 4.0.2.",
+    "notes": "4.2.0 replaced TokenCache with the workload-identity credential provider; connector.auth.legacy_token_mode was REMOVED in 4.2.0 and is rejected at startup if present.",
+    "created_at": "2025-02-11",
+    "updated_at": "2025-06-03",
+    "linked_playbooks": [
+      "PB-131"
+    ]
+  },
+  {
+    "bug_id": "BUG-2410",
+    "component": "Reports",
+    "priority": "P3",
+    "status": "Fixed",
+    "title": "PDF renderer drops pages when embedded font subset exceeds 64KB",
+    "affected_versions": [
+      "3.9.3",
+      "3.9.4"
+    ],
+    "fixed_in": "3.9.5",
+    "description": "pdfgen font subsetting overflows a 16-bit offset for large CJK subsets; affected pages render empty.",
+    "error_signatures": [
+      "pdfgen: subset table offset overflow",
+      "FontSubsetter: truncated glyf table"
+    ],
+    "workaround": "Switch report font to the default Noto Sans; upgrade to 3.9.5.",
+    "created_at": "2025-03-02",
+    "updated_at": "2025-04-10",
+    "linked_playbooks": []
+  },
+  {
+    "bug_id": "BUG-2533",
+    "component": "Scheduler",
+    "priority": "P2",
+    "status": "Fixed",
+    "title": "Cron trigger evaluated twice across DST fall-back boundary",
+    "affected_versions": [
+      "3.9.0-3.9.5",
+      "4.0.0",
+      "4.0.1",
+      "4.0.2"
+    ],
+    "fixed_in": "4.0.3",
+    "description": "Scheduler computes next-fire in local wall time; during the repeated hour at DST fall-back the trigger matches twice. Jobs with wall-clock schedules between 01:00-02:00 run twice.",
+    "error_signatures": [
+      "Scheduler: duplicate fire suppressed=false job_id=",
+      "next_fire_time regressed"
+    ],
+    "workaround": "Set schedule timezone to UTC for affected jobs (PB-112).",
+    "created_at": "2025-11-03",
+    "updated_at": "2025-12-01",
+    "linked_playbooks": [
+      "PB-112"
+    ]
+  },
+  {
+    "bug_id": "BUG-2988",
+    "component": "Gateway",
+    "priority": "P2",
+    "status": "Fixed",
+    "title": "TLS context not reloaded after certificate rotation; stale intermediate chain served",
+    "affected_versions": [
+      "4.1.0",
+      "4.1.1",
+      "4.1.2",
+      "4.1.3"
+    ],
+    "fixed_in": "4.1.4",
+    "description": "Gateway hot-reloads the leaf cert on file change but keeps the cached intermediate chain from process start. Clients that validate the full chain fail after the CA rotates intermediates.",
+    "error_signatures": [
+      "SSLHandshakeException: PKIX path building failed",
+      "x509: certificate signed by unknown authority",
+      "TlsReloader: leaf reloaded, chain unchanged"
+    ],
+    "workaround": "Restart gateway service after replacing certificates (PB-115).",
+    "created_at": "2026-01-14",
+    "updated_at": "2026-03-02",
+    "linked_playbooks": [
+      "PB-115"
+    ]
+  },
+  {
+    "bug_id": "BUG-3107",
+    "component": "Storage Connector",
+    "priority": "P3",
+    "status": "Triaged",
+    "title": "Multipart upload threshold ignored for objects > 5GB; falls back to single-stream PUT",
+    "affected_versions": [
+      "4.1.0-4.1.4",
+      "4.2.0",
+      "4.2.1"
+    ],
+    "fixed_in": null,
+    "description": "Config key connector.upload.multipart_threshold_mb is read as int32 bytes, overflowing for values above 2047MB, so large objects use single-stream upload with no parallelism.",
+    "error_signatures": [
+      "UploadPlanner: strategy=SINGLE_STREAM size=",
+      "multipart_threshold overflow"
+    ],
+    "workaround": "Set connector.upload.multipart_threshold_mb to 1024 or lower (PB-125).",
+    "created_at": "2026-06-18",
+    "updated_at": "2026-11-20",
+    "linked_playbooks": [
+      "PB-125"
+    ]
+  },
+  {
+    "bug_id": "BUG-3240",
+    "component": "Pipelines",
+    "priority": "P2",
+    "status": "New",
+    "title": "SchemaMapper silently drops rows when source adds nullable column mid-stream",
+    "affected_versions": [
+      "4.2.0",
+      "4.2.1"
+    ],
+    "fixed_in": null,
+    "description": "On schema change event, SchemaMapper rebuilds projection but in-flight batch uses old projection; rows failing projection are counted as filtered, not errored. No alert raised.",
+    "error_signatures": [
+      "SchemaMapper: projection rebuilt v=",
+      "rows_filtered spike with filter=none"
+    ],
+    "workaround": null,
+    "created_at": "2026-11-29",
+    "updated_at": "2026-12-02",
+    "linked_playbooks": []
+  },
+  {
+    "bug_id": "BUG-2299",
+    "component": "Agent",
+    "priority": "P3",
+    "status": "Won't Fix",
+    "title": "Handle leak in Windows agent file watcher (ReadDirectoryChangesW) on 3.8",
+    "affected_versions": [
+      "3.8.0-3.8.6"
+    ],
+    "fixed_in": null,
+    "description": "Agent leaks a handle per watched-directory re-scan. Memory grows ~40MB/day. 3.8 is end-of-life; agent replaced by gateway file-watch in 4.x.",
+    "error_signatures": [
+      "CirrusAgent.exe private bytes > 2GB",
+      "Event ID 2004 Resource Exhaustion Detector"
+    ],
+    "workaround": "Scheduled agent restart; upgrade to 4.x gateway.",
+    "created_at": "2025-06-09",
+    "updated_at": "2025-10-01",
+    "linked_playbooks": []
+  },
+  {
+    "bug_id": "BUG-3015",
+    "component": "Reports",
+    "priority": "P3",
+    "status": "Cannot Reproduce",
+    "title": "Scheduled report delivery attaches 0-byte file intermittently",
+    "affected_versions": [
+      "4.1.2",
+      "4.1.3"
+    ],
+    "fixed_in": null,
+    "description": "Reported by 3 customers; engineering could not reproduce. Suspected race between render completion and mailer pickup, unconfirmed. Needs render-svc and mailer logs from same window.",
+    "error_signatures": [
+      "Mailer: attachment size=0",
+      "render job finished after mail dispatch"
+    ],
+    "workaround": null,
+    "created_at": "2026-02-20",
+    "updated_at": "2026-05-11",
+    "linked_playbooks": [
+      "PB-127"
+    ]
+  },
+  {
+    "bug_id": "BUG-3198",
+    "component": "Public API",
+    "priority": "P4",
+    "status": "Fixed",
+    "title": "Retry-After header missing on 429 responses from /v2/jobs",
+    "affected_versions": [
+      "4.1.0-4.1.3"
+    ],
+    "fixed_in": "4.1.4",
+    "description": "Rate limiter returned 429 without Retry-After, so SDK retried immediately and amplified bursts.",
+    "error_signatures": [
+      "429 RESOURCE_EXHAUSTED",
+      "Retry-After: <absent>"
+    ],
+    "workaround": "Client-side exponential backoff (PB-121).",
+    "created_at": "2026-04-02",
+    "updated_at": "2026-06-15",
+    "linked_playbooks": [
+      "PB-121"
+    ]
+  }
+]

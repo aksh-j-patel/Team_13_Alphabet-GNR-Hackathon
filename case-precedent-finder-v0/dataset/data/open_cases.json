@@ -1,0 +1,238 @@
+[
+  {
+    "case_id": "CASE-9088",
+    "customer": "Tessellate Bank",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Batch Sync",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "europe-west2",
+      "node_os": "Ubuntu 22.04"
+    },
+    "status": "Investigating",
+    "assigned_tsr": "Priya Raman",
+    "problem_statement": "Since we went to 4.2 on Monday our overnight batch sync freezes at 80% and then shows a timeout warning. Servers look healthy, CPU and memory are low.",
+    "latest_notes": "Log shows 'PoolTimeoutException: Timeout waiting for idle connection (32/32 leased)'. Linked to BUG-3312. Applying PB-109; awaiting customer confirmation.",
+    "error_signatures": [
+      "PoolTimeoutException: Timeout waiting for idle connection (32/32 leased)",
+      "job_state=STALLED progress=0.8"
+    ],
+    "linked_bug": "BUG-3312",
+    "tags": [
+      "sync",
+      "stall",
+      "4.2"
+    ],
+    "opened_at": "2026-12-03T08:00:00Z",
+    "last_updated": "2026-12-03T09:42:00Z"
+  },
+  {
+    "case_id": "CASE-9079",
+    "customer": "Larkspur Logistics",
+    "severity": "S1",
+    "product": "CirrusFlow",
+    "component": "Batch Sync",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-central1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "status": "Waiting on Engineering",
+    "assigned_tsr": "Kenji Watanabe",
+    "problem_statement": "Critical: replication from our WMS to the cloud has not completed for two nights. Job hangs near the end.",
+    "latest_notes": "Confirmed BUG-3312 signature. PB-109 sync-mode workaround applied; job completed once, stalled again with pool=128 at high latency window. Engineering engaged on BUG-3312.",
+    "error_signatures": [
+      "PoolTimeoutException: Timeout waiting for idle connection",
+      "BatchWorker[async] commit ack RTT > 5000ms"
+    ],
+    "linked_bug": "BUG-3312",
+    "tags": [
+      "sync",
+      "stall",
+      "4.2",
+      "sev1"
+    ],
+    "opened_at": "2026-12-02T07:00:00Z",
+    "last_updated": "2026-12-03T06:00:00Z"
+  },
+  {
+    "case_id": "CASE-9093",
+    "customer": "Nordvik Shipping",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Batch Sync",
+    "version": "4.2.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "europe-north1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "status": "New",
+    "assigned_tsr": "Unassigned",
+    "problem_statement": "Upgraded gateways to 4.2.1 yesterday. Nightly sync stopped making progress at about 80 percent. No errors on the dashboard except a timeout warning.",
+    "latest_notes": "Not yet triaged.",
+    "error_signatures": [],
+    "linked_bug": null,
+    "tags": [
+      "sync",
+      "4.2"
+    ],
+    "opened_at": "2026-12-03T09:12:00Z",
+    "last_updated": "2026-12-03T09:12:00Z"
+  },
+  {
+    "case_id": "CASE-9081",
+    "customer": "Aurelian Pharma",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Pipelines",
+    "version": "4.2.1",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west1"
+    },
+    "status": "Investigating",
+    "assigned_tsr": "Ana Souza",
+    "problem_statement": "Warehouse table is missing about 3% of rows since the source team added a new column.",
+    "latest_notes": "Matches BUG-3240 pattern (rows_filtered spike, no filter configured). Linked. No workaround yet.",
+    "error_signatures": [
+      "rows_filtered spike with filter=none"
+    ],
+    "linked_bug": "BUG-3240",
+    "tags": [
+      "data loss",
+      "schema"
+    ],
+    "opened_at": "2026-12-02T14:00:00Z",
+    "last_updated": "2026-12-03T04:00:00Z"
+  },
+  {
+    "case_id": "CASE-9084",
+    "customer": "Solace Telecom",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Storage Connector",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "asia-south1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "status": "Investigating",
+    "assigned_tsr": "Daniel Novak",
+    "problem_statement": "Large file uploads (30GB+) to our archive bucket got very slow after the upgrade.",
+    "latest_notes": "Threshold set to 4096MB, BUG-3107 confirmed. PB-125 sent; waiting on customer change window.",
+    "error_signatures": [
+      "UploadPlanner: strategy=SINGLE_STREAM"
+    ],
+    "linked_bug": "BUG-3107",
+    "tags": [
+      "upload",
+      "slow"
+    ],
+    "opened_at": "2026-12-02T04:00:00Z",
+    "last_updated": "2026-12-03T00:00:00Z"
+  },
+  {
+    "case_id": "CASE-9086",
+    "customer": "Halcyon Freight",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Console & SSO",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west3"
+    },
+    "status": "Waiting on Customer",
+    "assigned_tsr": "Fatima Okafor",
+    "problem_statement": "Users in our Frankfurt office get stuck in a login loop, other offices are fine.",
+    "latest_notes": "Requested SAML trace per PB-118. Suspect regional IdP node with clock skew.",
+    "error_signatures": [
+      "SAML: NotOnOrAfter in the past"
+    ],
+    "linked_bug": null,
+    "tags": [
+      "sso"
+    ],
+    "opened_at": "2026-12-03T01:00:00Z",
+    "last_updated": "2026-12-03T05:00:00Z"
+  },
+  {
+    "case_id": "CASE-9090",
+    "customer": "Driftwood Games",
+    "severity": "S4",
+    "product": "CirrusFlow",
+    "component": "Public API",
+    "version": "4.2.1",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-central1"
+    },
+    "status": "Investigating",
+    "assigned_tsr": "Marcus Lee",
+    "problem_statement": "Seeing 429 too many requests from the jobs API during our release window.",
+    "latest_notes": "Usage at 140% of quota during window. Sent PB-121; discussing quota increase.",
+    "error_signatures": [
+      "429 RESOURCE_EXHAUSTED"
+    ],
+    "linked_bug": null,
+    "tags": [
+      "api",
+      "429"
+    ],
+    "opened_at": "2026-12-03T06:00:00Z",
+    "last_updated": "2026-12-03T07:00:00Z"
+  },
+  {
+    "case_id": "CASE-9091",
+    "customer": "Quillfeather Media",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-west1"
+    },
+    "status": "Investigating",
+    "assigned_tsr": "Leila Haddad",
+    "problem_statement": "Scheduled Monday report came with an empty attachment again.",
+    "latest_notes": "Collecting render-svc and mailer logs per PB-127 (draft). Linked to BUG-3015 (Cannot Reproduce) for evidence.",
+    "error_signatures": [
+      "Mailer: attachment size=0"
+    ],
+    "linked_bug": "BUG-3015",
+    "tags": [
+      "scheduled report"
+    ],
+    "opened_at": "2026-12-03T04:00:00Z",
+    "last_updated": "2026-12-03T08:00:00Z"
+  },
+  {
+    "case_id": "CASE-9076",
+    "customer": "Copperline Utilities",
+    "severity": "S4",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.4",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-west2"
+    },
+    "status": "Waiting on Customer",
+    "assigned_tsr": "Tom Becker",
+    "problem_statement": "Dashboard is blank for the last day.",
+    "latest_notes": "Sent PB-120 timezone checks. Awaiting reply.",
+    "error_signatures": [],
+    "linked_bug": null,
+    "tags": [
+      "dashboard"
+    ],
+    "opened_at": "2026-12-01T08:00:00Z",
+    "last_updated": "2026-12-02T14:00:00Z"
+  }
+]

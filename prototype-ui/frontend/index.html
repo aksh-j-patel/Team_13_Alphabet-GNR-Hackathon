@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Intelligence &amp; Precedent Finder | TSR Triage Console</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Case Intelligence <span class="brand-amp">&amp;</span> Precedent Finder</div>
+          <div class="brand-sub">AI-Assisted Support Triage &amp; Grounded Resolution</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Workspace Views">
+        <button class="nav-tab active" data-view="triage" role="tab" aria-selected="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span>Triage Console</span>
+        </button>
+        <button class="nav-tab" data-view="architecture" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+          <span>Architecture</span>
+        </button>
+        <button class="nav-tab" data-view="matrix" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Coverage Matrix</span>
+        </button>
+        <button class="nav-tab" data-view="knowledge" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <span>Knowledge Base</span>
+        </button>
+      </nav>
+
+      <div class="topbar-status">
+        <span class="status-pill" id="repoHealthPill">
+          <span class="dot"></span>
+          <span>4 Repositories Connected</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- VIEW 1: TRIAGE CONSOLE -->
+    <main id="view-triage" class="view-section active">
+      <div class="triage-grid">
+        <!-- LEFT PANEL: INTAKE & REFINEMENT -->
+        <aside class="intake-column">
+          <section class="card intake-card">
+            <div class="card-header">
+              <div>
+                <span class="step-kicker">Step 1 · Ticket Intake</span>
+                <h2>Customer Issue</h2>
+              </div>
+              <button class="btn-ghost btn-xs" id="clearInputBtn" title="Clear form">Clear</button>
+            </div>
+
+            <div class="preset-strip">
+              <div class="field-label">Sample Test Scenarios</div>
+              <div id="presetList" class="preset-buttons"></div>
+            </div>
+
+            <div class="divider-line"></div>
+
+            <div class="form-row two-col">
+              <div class="field-group">
+                <label class="field-label" for="ticketIdInput">Ticket ID</label>
+                <input id="ticketIdInput" type="text" class="input" value="CASE-9104" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="severitySelect">Severity</label>
+                <select id="severitySelect" class="input">
+                  <option value="Severity 1 (Critical)">Sev 1 · Critical</option>
+                  <option value="Severity 2 (High)" selected>Sev 2 · High</option>
+                  <option value="Severity 3 (Medium)">Sev 3 · Medium</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="problemInput">Customer Problem Description</label>
+              <textarea
+                id="problemInput"
+                class="textarea"
+                rows="4"
+                placeholder="Describe the customer's symptom in plain language..."
+              ></textarea>
+            </div>
+
+            <details class="refinement-drawer">
+              <summary>
+                <span>Refine Signals (Optional Overrides)</span>
+                <span class="drawer-chevron">▾</span>
+              </summary>
+              <div class="refinement-grid">
+                <div class="field-group">
+                  <label class="field-label" for="overrideComponent">Component</label>
+                  <select id="overrideComponent" class="input">
+                    <option value="">Auto-detect</option>
+                    <option value="Gateway">Gateway</option>
+                    <option value="Auth-Service">Auth-Service</option>
+                    <option value="Reporting-Engine">Reporting-Engine</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="overrideVersion">Version</label>
+                  <input id="overrideVersion" type="text" class="input" placeholder="e.g., v4.2" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="overrideResource">Resource State</label>
+                  <input id="overrideResource" type="text" class="input" placeholder="e.g., CPU normal" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="overrideEnv">Environment</label>
+                  <input id="overrideEnv" type="text" class="input" placeholder="e.g., Ubuntu 24.04" />
+                </div>
+              </div>
+            </details>
+
+            <button id="runTriageBtn" class="btn-primary btn-full">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              <span>Analyze &amp; Find Precedents</span>
+            </button>
+          </section>
+
+          <!-- Feedback & Escalation Audit Log -->
+          <section class="card audit-card">
+            <div class="card-header">
+              <div>
+                <span class="step-kicker">Session Activity</span>
+                <h3>TSR Action Log</h3>
+              </div>
+              <span class="count-pill" id="auditCountBadge">0</span>
+            </div>
+            <div id="auditLogList" class="audit-list">
+              <p class="muted-empty">No actions logged yet. Confirm matches, link duplicates, or escalate novel issues.</p>
+            </div>
+          </section>
+        </aside>
+
+        <!-- RIGHT WORKSPACE: EXECUTIVE SUMMARY, SIGNALS, MATCH CARDS, ACTION PLAN -->
+        <section class="workspace-column" id="resultsWorkspace">
+          <!-- Executive Overview Card -->
+          <section class="card overview-card">
+            <div class="overview-top">
+              <div class="overview-title-wrap">
+                <span class="step-kicker">Triage Briefing</span>
+                <div class="overview-headline">
+                  <h2 id="telTicket">CASE-9104</h2>
+                  <span class="soft-chip" id="telSources">4 Sources Queried</span>
+                  <span class="soft-chip" id="telScanned">—</span>
+                  <span class="soft-chip" id="telLatency">—</span>
+                </div>
+              </div>
+              <span class="engine-badge" id="telEngine">Hybrid Grounding Engine</span>
+            </div>
+
+            <div class="exec-summary-banner" id="execSummaryBox">
+              Loading triage briefing...
+            </div>
+
+            <!-- Dynamic Guardrail Alerts -->
+            <div id="alertBanners" class="alert-stack"></div>
+
+            <!-- Extracted Signals Strip -->
+            <div class="signals-wrapper">
+              <div class="signals-header">
+                <span class="field-label">Automatically Extracted Signals</span>
+                <button class="btn-link" id="toggleSpansBtn">Inspect source quotes</button>
+              </div>
+              <div class="signals-grid" id="signalsGrid"></div>
+              <div id="signalSpansBox" class="signal-spans hidden"></div>
+            </div>
+          </section>
+
+          <!-- Results Split: Precedents + Guided Action Plan -->
+          <div class="results-split">
+            <!-- Ranked Precedents -->
+            <div class="matches-pane">
+              <div class="matches-toolbar">
+                <div>
+                  <span class="step-kicker">Step 2 · Evidence &amp; Precedents</span>
+                  <h3>Matched Records</h3>
+                </div>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="hideOutdatedToggle" />
+                  <span>Hide Outdated / Unverified</span>
+                </label>
+              </div>
+
+              <div class="category-filter-bar" id="categoryFilterBar">
+                <button class="cat-pill active" data-cat="ALL">All <span class="count" id="countAll">0</span></button>
+                <button class="cat-pill" data-cat="Active Current Case">Active Peer <span class="count" id="countActive">0</span></button>
+                <button class="cat-pill" data-cat="Known Bug">Known Bugs <span class="count" id="countBugs">0</span></button>
+                <button class="cat-pill" data-cat="Recommended Playbook">Playbooks <span class="count" id="countPlaybooks">0</span></button>
+                <button class="cat-pill" data-cat="Past Resolved Case">Past Cases <span class="count" id="countPast">0</span></button>
+              </div>
+
+              <div id="matchCardsContainer" class="match-cards-list"></div>
+            </div>
+
+            <!-- Guided Resolution & Draft Reply -->
+            <aside class="synthesis-pane">
+              <section class="card synthesis-card">
+                <div class="card-header">
+                  <div>
+                    <span class="step-kicker">Step 3 · Guided Resolution</span>
+                    <h3>Recommended Next Steps</h3>
+                  </div>
+                  <span class="count-pill" id="checklistProgress">0 / 0 done</span>
+                </div>
+
+                <ol id="actionPlanList" class="action-plan-list"></ol>
+
+                <div class="escalation-bar">
+                  <button class="btn-outline-danger btn-full" id="escalateBtn">
+                    Escalate Novel Issue / Request Engineering Review
+                  </button>
+                </div>
+              </section>
+
+              <section class="card draft-card">
+                <div class="card-header">
+                  <div>
+                    <span class="step-kicker">Human Review Required</span>
+                    <h3>Draft Customer Reply</h3>
+                  </div>
+                  <div class="draft-btn-group">
+                    <button class="btn-ghost btn-xs" id="copyDraftBtn">Copy</button>
+                    <button class="btn-primary btn-xs" id="approveDraftBtn">Approve &amp; Log</button>
+                  </div>
+                </div>
+                <div class="guardrail-note">
+                  Editable decision-support draft. Review and approve before sending to customer.
+                </div>
+                <textarea id="draftReplyBox" class="draft-reply-box" rows="5"></textarea>
+              </section>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 2: ARCHITECTURE & FLOW DIAGRAM -->
+    <section id="view-architecture" class="view-section">
+      <div class="page-container">
+        <div class="section-hero">
+          <span class="step-kicker">System Architecture</span>
+          <h1>How Case Intelligence Works End-to-End</h1>
+          <p>Four modular layers transform unstructured customer descriptions into version-checked, citation-grounded guidance.</p>
+        </div>
+
+        <div class="card diagram-card">
+          <div class="flow-pipeline">
+            <div class="flow-node">
+              <div class="flow-step-num">01</div>
+              <div class="flow-badge">Ingestion</div>
+              <h4>4 Support Sources</h4>
+              <p class="flow-desc">Unifies fragmented enterprise queues into one searchable index.</p>
+              <ul>
+                <li>Active Open Cases</li>
+                <li>Known Engineering Bugs</li>
+                <li>Official Playbooks</li>
+                <li>Past Resolved Cases</li>
+              </ul>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node">
+              <div class="flow-step-num">02</div>
+              <div class="flow-badge">Extraction</div>
+              <h4>Signal Parser</h4>
+              <p class="flow-desc">Separates diagnostic facts from conversational noise.</p>
+              <ul>
+                <li>Component &amp; Version</li>
+                <li>Error Codes &amp; Symptoms</li>
+                <li>Resource State &amp; Changes</li>
+                <li>TSR Manual Overrides</li>
+              </ul>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node">
+              <div class="flow-step-num">03</div>
+              <div class="flow-badge">Retrieval &amp; Guardrails</div>
+              <h4>Hybrid Ranking</h4>
+              <p class="flow-desc">Bridges vocabulary gaps while blocking stale advice.</p>
+              <ul>
+                <li>Symptom-to-Root-Cause Map</li>
+                <li>Entity &amp; Error Overlap</li>
+                <li>Version-Drift Guardrail</li>
+                <li>Trust &amp; Verification Score</li>
+              </ul>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node flow-node-accent">
+              <div class="flow-step-num">04</div>
+              <div class="flow-badge">Synthesis</div>
+              <h4>TSR Briefing</h4>
+              <p class="flow-desc">Delivers clear next steps backed by verifiable citations.</p>
+              <ul>
+                <li>Confidence Breakdown</li>
+                <li>"Why This Matched" Note</li>
+                <li>Novel Fallback (PB-001)</li>
+                <li>Audit &amp; Escalation Loop</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="layers-grid">
+          <div class="card layer-card">
+            <span class="step-kicker">Layer 1 · Presentation</span>
+            <h3>TSR Triage Interface</h3>
+            <p>Scannable workspace with one-click scenario presets, signal refinements, copyable CLI steps, and human-in-the-loop feedback.</p>
+          </div>
+          <div class="card layer-card">
+            <span class="step-kicker">Layer 2 · Orchestration</span>
+            <h3>FastAPI Service Layer</h3>
+            <p>Coordinates parallel repository scoring, version compatibility checks, coverage validation, and session audit logging.</p>
+          </div>
+          <div class="card layer-card">
+            <span class="step-kicker">Layer 3 · Data &amp; Context</span>
+            <h3>Unified Knowledge Index</h3>
+            <p>Preserves structured metadata—product version, component, verification badge, linked bugs, and approved commands—across all 4 sources.</p>
+          </div>
+          <div class="card layer-card">
+            <span class="step-kicker">Layer 4 · Reasoning</span>
+            <h3>Grounding &amp; Guardrail Engine</h3>
+            <p>Explains why every record matched, warns against obsolete version fixes, and refuses to invent root causes for novel configurations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PRECEDENT & EDGE-CASE COVERAGE MATRIX -->
+    <section id="view-matrix" class="view-section">
+      <div class="page-container">
+        <div class="section-hero">
+          <span class="step-kicker">Quality &amp; Guardrail Verification</span>
+          <h1>Precedent &amp; Edge-Case Coverage Matrix</h1>
+          <p>Test how the triage engine handles real-world edge cases. Click <strong>Run Live</strong> to launch any scenario in the Console.</p>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-label">Tested Scenarios</span>
+            <strong class="kpi-val" id="kpiTotal">6</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Repositories Covered</span>
+            <strong class="kpi-val">4 / 4</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Safety Guardrails</span>
+            <strong class="kpi-val">Version · Trust · Novel</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pass Rate</span>
+            <strong class="kpi-val kpi-success">100% Verified</strong>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Capability / Edge Case</th>
+                <th>Customer Input Summary</th>
+                <th>Expected Outcome</th>
+                <th>Guardrail Enforced</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="coverageMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: KNOWLEDGE BASE EXPLORER -->
+    <section id="view-knowledge" class="view-section">
+      <div class="page-container">
+        <div class="section-hero">
+          <span class="step-kicker">Unified Context Layer</span>
+          <h1>Knowledge Base Explorer</h1>
+          <p>Browse and search all indexed active cases, engineering bugs, official playbooks, and historical resolutions.</p>
+        </div>
+
+        <div class="knowledge-controls">
+          <div class="search-box-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="knowledgeSearchInput" type="search" class="input search-input" placeholder="Search by ID, component, version, or symptom..." />
+          </div>
+          <div class="kb-actions-right">
+            <div class="kb-tabs" id="kbRepoTabs">
+              <button class="cat-pill active" data-repo="all">All Sources</button>
+              <button class="cat-pill" data-repo="active_cases">Active Cases</button>
+              <button class="cat-pill" data-repo="known_bugs">Known Bugs</button>
+              <button class="cat-pill" data-repo="playbooks">Playbooks</button>
+              <button class="cat-pill" data-repo="past_cases">Past Cases</button>
+            </div>
+            <button class="btn-primary btn-xs" id="openAddKbModalBtn">+ Add Record</button>
+          </div>
+        </div>
+
+        <div id="knowledgeGrid" class="knowledge-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Source Citation Modal -->
+  <div id="sourceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="step-kicker" id="modalCategory">Source Citation</span>
+          <h3 id="modalTitle">Record Detail</h3>
+        </div>
+        <button class="btn-ghost btn-xs" id="closeModalBtn">Close ✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Add Knowledge Record Modal -->
+  <div id="addKbModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addKbTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="step-kicker">Live Knowledge Ingestion</span>
+          <h3 id="addKbTitle">Add Support Record</h3>
+        </div>
+        <button class="btn-ghost btn-xs" id="closeAddKbModalBtn">Close ✕</button>
+      </div>
+      <form id="addKbForm" class="kb-form">
+        <div class="form-row two-col">
+          <div class="field-group">
+            <label class="field-label" for="kbRepoSelect">Repository</label>
+            <select id="kbRepoSelect" class="input">
+              <option value="known_bugs">Known Bug</option>
+              <option value="playbooks">Official Playbook</option>
+              <option value="active_cases">Active Current Case</option>
+              <option value="past_cases">Past Resolved Case</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="kbIdInput">Record ID</label>
+            <input id="kbIdInput" type="text" class="input" placeholder="e.g., BUG-3401" required />
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div class="field-group">
+            <label class="field-label" for="kbComponentInput">Component</label>
+            <input id="kbComponentInput" type="text" class="input" value="Gateway" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="kbVersionInput">Version(s)</label>
+            <input id="kbVersionInput" type="text" class="input" value="v4.3-beta" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="kbTitleInput">Title</label>
+          <input id="kbTitleInput" type="text" class="input" placeholder="e.g., Hybrid KEM TLS drop on Ubuntu 24.04 FIPS-140" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="kbSummaryInput">Root Cause / Summary</label>
+          <textarea id="kbSummaryInput" class="textarea" rows="3" placeholder="Describe root cause or verified fix..." required></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="kbStepsInput">Actionable Steps (one per line, optional)</label>
+          <textarea id="kbStepsInput" class="textarea" rows="2" placeholder="e.g., Set tls.kem_mode=classic in /etc/gateway/tls.yaml"></textarea>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Save &amp; Index Record</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="local_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

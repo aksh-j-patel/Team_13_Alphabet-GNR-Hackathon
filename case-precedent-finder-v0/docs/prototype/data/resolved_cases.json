@@ -1,0 +1,901 @@
+[
+  {
+    "case_id": "CASE-8612",
+    "status": "Closed",
+    "customer": "Larkspur Logistics",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.1",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-central1"
+    },
+    "opened_at": "2025-10-28T08:12:00Z",
+    "closed_at": "2025-10-29T16:40:00Z",
+    "problem_statement": "When we click Export to CSV on the quarterly sales report the progress wheel just keeps spinning forever. Smaller reports download fine. Finance needs this for month-end.",
+    "tsr_notes": "Report is ~180k rows. reporting-svc logs show 'ExportWorkerPool: queue saturated (8/8 active, 0 idle)' repeatedly. Matches BUG-2871. Applied PB-104 chunk size 20000 + restart; export finished in ~3 min.",
+    "error_signatures": [
+      "ExportWorkerPool: queue saturated (8/8 active, 0 idle)"
+    ],
+    "root_cause": "BUG-2871 CSV serializer thread-pool starvation.",
+    "resolution": "Applied reports.export.max_rows_per_chunk=20000 and restarted reporting-svc. Customer confirmed export works. Upgraded to 4.1.3 on 2025-11-20.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2871",
+    "linked_playbook": "PB-104",
+    "tags": [
+      "export",
+      "csv",
+      "hang"
+    ]
+  },
+  {
+    "case_id": "CASE-8655",
+    "status": "Closed",
+    "customer": "Bramblewood Health",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west1"
+    },
+    "opened_at": "2025-11-06T13:30:00Z",
+    "closed_at": "2025-11-12T09:05:00Z",
+    "problem_statement": "Since we updated last week, downloads of our big patient-volume reports never finish. The browser tab eventually says the page is unresponsive. It used to take a minute.",
+    "tsr_notes": "Customer upgraded 4.0.3 -> 4.1.2. 504 on /api/v2/reports/export after 120s LB timeout. Log signature matches BUG-2871. Customer preferred to upgrade directly rather than config change.",
+    "error_signatures": [
+      "504 Gateway Timeout on /api/v2/reports/export",
+      "ExportWorkerPool: queue saturated (8/8 active, 0 idle)"
+    ],
+    "root_cause": "BUG-2871.",
+    "resolution": "Customer upgraded to 4.1.3; exports complete in under 90s. Confirmed by customer.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2871",
+    "linked_playbook": "PB-104",
+    "tags": [
+      "export",
+      "timeout",
+      "upgrade"
+    ]
+  },
+  {
+    "case_id": "CASE-8690",
+    "status": "Closed",
+    "customer": "Orinoco Retail Group",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-east1"
+    },
+    "opened_at": "2025-11-15T10:00:00Z",
+    "closed_at": "2025-11-29T10:00:00Z",
+    "problem_statement": "export button not working on big reports",
+    "tsr_notes": "Requested version and reporting-svc logs. Two reminders sent. No response; auto-closed after 14 days.",
+    "error_signatures": [],
+    "root_cause": "Unknown.",
+    "resolution": "Auto-closed: no customer response.",
+    "resolution_type": "no_response",
+    "resolution_verified": false,
+    "linked_bug": null,
+    "linked_playbook": null,
+    "tags": [
+      "export"
+    ]
+  },
+  {
+    "case_id": "CASE-8701",
+    "status": "Closed",
+    "customer": "Tessellate Bank",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.0",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "europe-west2",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-10-19T07:45:00Z",
+    "closed_at": "2025-10-24T12:00:00Z",
+    "problem_statement": "Spreadsheet exports for the audit team freeze when they pull a full year of transactions.",
+    "tsr_notes": "Pre-dates BUG-2871 being filed. Customer worked around by exporting month by month. Later linked to BUG-2871 retroactively by engineering.",
+    "error_signatures": [],
+    "root_cause": "Likely BUG-2871 (linked retroactively).",
+    "resolution": "Customer split exports by month. Not a fix; recommended upgrade when available.",
+    "resolution_type": "workaround",
+    "resolution_verified": false,
+    "linked_bug": "BUG-2871",
+    "linked_playbook": null,
+    "tags": [
+      "export",
+      "audit"
+    ]
+  },
+  {
+    "case_id": "CASE-8718",
+    "status": "Closed",
+    "customer": "Quillfeather Media",
+    "severity": "S4",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-west1"
+    },
+    "opened_at": "2025-11-18T15:20:00Z",
+    "closed_at": "2025-11-19T09:10:00Z",
+    "problem_statement": "Our report export gets stuck at the loading screen sometimes.",
+    "tsr_notes": "Suggested clearing browser cache and trying Chrome incognito. Customer replied 'seems fine now, thanks'. No logs collected.",
+    "error_signatures": [],
+    "root_cause": "Not determined (speculative: browser cache).",
+    "resolution": "Customer reported it seemed fine after clearing cache. Not verified.",
+    "resolution_type": "unverified",
+    "resolution_verified": false,
+    "linked_bug": null,
+    "linked_playbook": null,
+    "tags": [
+      "export",
+      "browser"
+    ]
+  },
+  {
+    "case_id": "CASE-8540",
+    "status": "Closed",
+    "customer": "Juniper Analytics",
+    "severity": "S4",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.0.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-central1"
+    },
+    "opened_at": "2025-08-04T11:00:00Z",
+    "closed_at": "2025-08-04T15:30:00Z",
+    "problem_statement": "When we export reports to CSV the customer names with accents come out as weird symbols in Excel.",
+    "tsr_notes": "File is valid UTF-8; Excel on Windows assumes ANSI without BOM.",
+    "error_signatures": [],
+    "root_cause": "Excel encoding default (customer side).",
+    "resolution": "Enabled 'Include UTF-8 BOM' in export settings. Resolved.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": null,
+    "tags": [
+      "export",
+      "csv",
+      "encoding"
+    ]
+  },
+  {
+    "case_id": "CASE-8302",
+    "status": "Closed",
+    "customer": "Pinecrest University",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "3.9.4",
+    "environment": {
+      "deployment": "managed",
+      "region": "asia-east1"
+    },
+    "opened_at": "2025-03-20T09:00:00Z",
+    "closed_at": "2025-04-12T10:00:00Z",
+    "problem_statement": "PDF exports of our enrolment report come out with blank pages in the middle.",
+    "tsr_notes": "Report uses a CJK font with large subset; pdfgen overflow. BUG-2410.",
+    "error_signatures": [
+      "pdfgen: subset table offset overflow"
+    ],
+    "root_cause": "BUG-2410.",
+    "resolution": "Upgraded to 3.9.5.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2410",
+    "linked_playbook": null,
+    "tags": [
+      "export",
+      "pdf"
+    ]
+  },
+  {
+    "case_id": "CASE-8120",
+    "status": "Closed",
+    "customer": "Halcyon Freight",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Batch Sync",
+    "version": "3.9.2",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-central1",
+      "node_os": "RHEL 8"
+    },
+    "opened_at": "2025-02-14T02:10:00Z",
+    "closed_at": "2025-02-17T18:00:00Z",
+    "problem_statement": "Our nightly sync stalls partway and then times out. It started after our network team changed the VPN.",
+    "tsr_notes": "Large packets dropped on new IPsec tunnel (MTU 1500 vs path MTU 1380). Gateway logs show read timeouts, not pool errors.",
+    "error_signatures": [
+      "SocketTimeoutException: Read timed out"
+    ],
+    "root_cause": "Path MTU mismatch on customer VPN tunnel.",
+    "resolution": "Customer set tunnel MTU to 1380 / enabled MSS clamping. Syncs complete.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": "PB-100",
+    "tags": [
+      "sync",
+      "timeout",
+      "network"
+    ]
+  },
+  {
+    "case_id": "CASE-8455",
+    "status": "Closed",
+    "customer": "Vantor Energy",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Batch Sync",
+    "version": "4.0.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-south1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-07-08T03:00:00Z",
+    "closed_at": "2025-07-08T11:30:00Z",
+    "problem_statement": "Nightly sync stuck at 80% again this morning, timeout warning in the console.",
+    "tsr_notes": "Staging volume /var/lib/cirrus/stage at 100%. Final commit phase writes staging manifest; fails and retries until timeout.",
+    "error_signatures": [
+      "No space left on device"
+    ],
+    "root_cause": "Staging disk full on customer gateway node.",
+    "resolution": "Customer expanded staging volume and enabled stage cleanup. Resolved.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": null,
+    "tags": [
+      "sync",
+      "80%",
+      "disk"
+    ]
+  },
+  {
+    "case_id": "CASE-8790",
+    "status": "Closed",
+    "customer": "Marisol Foods",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Batch Sync",
+    "version": "4.1.3",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "europe-west1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-12-02T06:00:00Z",
+    "closed_at": "2025-12-05T10:00:00Z",
+    "problem_statement": "Batch sync is much slower than before, takes 5 hours instead of 2, but it does finish.",
+    "tsr_notes": "Parallelism default 4; customer data volume grew 3x. No errors.",
+    "error_signatures": [],
+    "root_cause": "Under-provisioned parallelism for volume.",
+    "resolution": "Raised gateway.batch.parallelism to 12. Runtime back to ~2h.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": null,
+    "tags": [
+      "sync",
+      "performance"
+    ]
+  },
+  {
+    "case_id": "CASE-7905",
+    "status": "Closed",
+    "customer": "Kestrel Insurance",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Storage Connector",
+    "version": "3.9.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-east4",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-02-03T10:00:00Z",
+    "closed_at": "2025-02-12T14:00:00Z",
+    "problem_statement": "About once an hour our uploads to cloud storage fail for a minute or two with 'unauthorized', then start working again by themselves.",
+    "tsr_notes": "401 bursts every ~60 min aligned with token expiry. 'TokenCache: refresh already in flight' in logs. Escalated; engineering filed BUG-2650.",
+    "error_signatures": [
+      "401 UNAUTHENTICATED: Request had invalid authentication credentials",
+      "TokenCache: refresh already in flight, token generation mismatch"
+    ],
+    "root_cause": "BUG-2650 refresh-token race.",
+    "resolution": "Set connector.auth.legacy_token_mode=true. No 401s over 48h. Customer confirmed.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2650",
+    "linked_playbook": "PB-131",
+    "tags": [
+      "auth",
+      "401",
+      "hourly"
+    ]
+  },
+  {
+    "case_id": "CASE-8010",
+    "status": "Closed",
+    "customer": "Nordvik Shipping",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Storage Connector",
+    "version": "3.9.3",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "europe-north1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-03-11T08:00:00Z",
+    "closed_at": "2025-03-13T12:00:00Z",
+    "problem_statement": "We keep seeing authentication errors writing to the bucket, intermittently, roughly every hour.",
+    "tsr_notes": "Matched BUG-2650 via log signature. Applied PB-131.",
+    "error_signatures": [
+      "401 UNAUTHENTICATED: Request had invalid authentication credentials"
+    ],
+    "root_cause": "BUG-2650.",
+    "resolution": "Enabled legacy_token_mode. Resolved, confirmed.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2650",
+    "linked_playbook": "PB-131",
+    "tags": [
+      "auth",
+      "401"
+    ]
+  },
+  {
+    "case_id": "CASE-8233",
+    "status": "Closed",
+    "customer": "Aurelian Pharma",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Storage Connector",
+    "version": "4.0.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-central1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-05-28T09:30:00Z",
+    "closed_at": "2025-06-06T11:00:00Z",
+    "problem_statement": "Data loads to storage are failing with 401 errors a few times a day. Retries usually succeed.",
+    "tsr_notes": "BUG-2650. Customer chose upgrade over flag.",
+    "error_signatures": [
+      "401 UNAUTHENTICATED: Request had invalid authentication credentials",
+      "StorageConnector write failed after 3 retries"
+    ],
+    "root_cause": "BUG-2650.",
+    "resolution": "Upgraded to 4.0.2. Resolved.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2650",
+    "linked_playbook": "PB-131",
+    "tags": [
+      "auth",
+      "401",
+      "upgrade"
+    ]
+  },
+  {
+    "case_id": "CASE-8377",
+    "status": "Closed",
+    "customer": "Copperline Utilities",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Storage Connector",
+    "version": "4.0.0",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-west2",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-06-15T10:00:00Z",
+    "closed_at": "2025-06-29T10:00:00Z",
+    "problem_statement": "unauthorized errors on storage writes",
+    "tsr_notes": "Asked for logs and connector version. No response; auto-closed.",
+    "error_signatures": [],
+    "root_cause": "Unknown.",
+    "resolution": "Auto-closed: no response.",
+    "resolution_type": "no_response",
+    "resolution_verified": false,
+    "linked_bug": null,
+    "linked_playbook": null,
+    "tags": [
+      "auth"
+    ]
+  },
+  {
+    "case_id": "CASE-8810",
+    "status": "Closed",
+    "customer": "Helix Biolabs",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Storage Connector",
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-central1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-12-09T14:00:00Z",
+    "closed_at": "2025-12-09T17:30:00Z",
+    "problem_statement": "New pipeline cannot write to our results bucket, permission error every time.",
+    "tsr_notes": "Consistent 403 (not intermittent 401). Service account lacked storage.objects.create on new bucket.",
+    "error_signatures": [
+      "403 PERMISSION_DENIED: storage.objects.create"
+    ],
+    "root_cause": "Missing IAM role on customer bucket.",
+    "resolution": "Customer granted Storage Object Creator role. Resolved.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": "PB-140",
+    "tags": [
+      "auth",
+      "403",
+      "iam"
+    ]
+  },
+  {
+    "case_id": "CASE-8601",
+    "status": "Closed",
+    "customer": "Granite Peak Credit Union",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Scheduler",
+    "version": "4.0.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-east1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2025-11-03T07:00:00Z",
+    "closed_at": "2025-11-04T15:00:00Z",
+    "problem_statement": "Our 1:30am ledger sync ran twice on Sunday and we got duplicate transactions downstream.",
+    "tsr_notes": "DST fall-back 2025-11-02. Scheduler fired twice. BUG-2533.",
+    "error_signatures": [
+      "Scheduler: duplicate fire suppressed=false"
+    ],
+    "root_cause": "BUG-2533.",
+    "resolution": "Moved schedules to UTC per PB-112; customer deduped. Upgrade to 4.0.3 planned.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2533",
+    "linked_playbook": "PB-112",
+    "tags": [
+      "dst",
+      "duplicate"
+    ]
+  },
+  {
+    "case_id": "CASE-8603",
+    "status": "Closed",
+    "customer": "Emberly Fashion",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Scheduler",
+    "version": "4.0.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west3"
+    },
+    "opened_at": "2025-11-03T09:00:00Z",
+    "closed_at": "2025-11-03T13:00:00Z",
+    "problem_statement": "Some jobs ran two times last night, around the clock change.",
+    "tsr_notes": "Same as BUG-2533.",
+    "error_signatures": [],
+    "root_cause": "BUG-2533.",
+    "resolution": "Converted to UTC schedules.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2533",
+    "linked_playbook": "PB-112",
+    "tags": [
+      "dst"
+    ]
+  },
+  {
+    "case_id": "CASE-8211",
+    "status": "Closed",
+    "customer": "Driftwood Games",
+    "severity": "S4",
+    "product": "CirrusFlow",
+    "component": "Scheduler",
+    "version": "3.9.4",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west1"
+    },
+    "opened_at": "2025-03-31T08:00:00Z",
+    "closed_at": "2025-04-02T08:00:00Z",
+    "problem_statement": "A scheduled job did not run at all on Sunday morning.",
+    "tsr_notes": "DST spring-forward skipped 02:30 local. Expected behaviour for local-time schedules (documented).",
+    "error_signatures": [],
+    "root_cause": "Spring-forward skips non-existent hour (documented).",
+    "resolution": "Moved schedule to 03:30 local.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": "PB-112",
+    "tags": [
+      "dst",
+      "skipped"
+    ]
+  },
+  {
+    "case_id": "CASE-8880",
+    "status": "Closed",
+    "customer": "Solace Telecom",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Gateway",
+    "version": "4.1.1",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "asia-south1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2026-01-12T06:00:00Z",
+    "closed_at": "2026-01-15T10:00:00Z",
+    "problem_statement": "After we renewed our certificates, half our clients cannot connect to the gateway. Says certificate not trusted.",
+    "tsr_notes": "openssl shows old intermediate served though new chain on disk. Engineering filed BUG-2988.",
+    "error_signatures": [
+      "SSLHandshakeException: PKIX path building failed"
+    ],
+    "root_cause": "BUG-2988.",
+    "resolution": "Full gateway restart picked up new chain. Resolved.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2988",
+    "linked_playbook": "PB-115",
+    "tags": [
+      "tls",
+      "certificate"
+    ]
+  },
+  {
+    "case_id": "CASE-8921",
+    "status": "Closed",
+    "customer": "Ironbridge Manufacturing",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Gateway",
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-central1",
+      "node_os": "Windows Server 2022"
+    },
+    "opened_at": "2026-02-02T11:00:00Z",
+    "closed_at": "2026-02-02T16:00:00Z",
+    "problem_statement": "Connections to the gateway fail since this morning's cert swap, x509 unknown authority error.",
+    "tsr_notes": "Matched BUG-2988; PB-115 applied.",
+    "error_signatures": [
+      "x509: certificate signed by unknown authority"
+    ],
+    "root_cause": "BUG-2988.",
+    "resolution": "Rolling restart. Resolved; upgrade to 4.1.4 scheduled.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2988",
+    "linked_playbook": "PB-115",
+    "tags": [
+      "tls"
+    ]
+  },
+  {
+    "case_id": "CASE-9002",
+    "status": "Closed",
+    "customer": "Pinecrest University",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Gateway",
+    "version": "4.1.4",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "asia-east1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2026-04-07T09:00:00Z",
+    "closed_at": "2026-04-07T14:00:00Z",
+    "problem_statement": "Gateway certificate error after renewal again.",
+    "tsr_notes": "On 4.1.4 (fixed). Chain on disk missing intermediate entirely; customer uploaded leaf only.",
+    "error_signatures": [
+      "PKIX path building failed"
+    ],
+    "root_cause": "Incomplete certificate chain from customer PKI.",
+    "resolution": "Customer rebuilt chain.pem with intermediate. Resolved.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": "PB-115",
+    "tags": [
+      "tls"
+    ]
+  },
+  {
+    "case_id": "CASE-8950",
+    "status": "Closed",
+    "customer": "Kestrel Insurance",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Console & SSO",
+    "version": "4.1.3",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-east4"
+    },
+    "opened_at": "2026-03-01T08:00:00Z",
+    "closed_at": "2026-03-01T10:30:00Z",
+    "problem_statement": "Nobody can log in. It keeps bouncing between our Okta page and your console.",
+    "tsr_notes": "Audit: 'Signature validation failed'. IdP signing cert rotated yesterday.",
+    "error_signatures": [
+      "SAML: Signature validation failed"
+    ],
+    "root_cause": "IdP cert rotated, not updated.",
+    "resolution": "Uploaded new IdP metadata. Resolved.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": "PB-118",
+    "tags": [
+      "sso",
+      "login loop"
+    ]
+  },
+  {
+    "case_id": "CASE-8977",
+    "status": "Closed",
+    "customer": "Bramblewood Health",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Console & SSO",
+    "version": "4.1.3",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west1"
+    },
+    "opened_at": "2026-03-18T13:00:00Z",
+    "closed_at": "2026-03-19T09:00:00Z",
+    "problem_statement": "Some users get sent back to the login page over and over.",
+    "tsr_notes": "Clock skew 7 min on customer ADFS host.",
+    "error_signatures": [
+      "SAML: NotOnOrAfter in the past"
+    ],
+    "root_cause": "IdP clock skew.",
+    "resolution": "Customer fixed NTP on ADFS. Resolved.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": "PB-118",
+    "tags": [
+      "sso"
+    ]
+  },
+  {
+    "case_id": "CASE-8730",
+    "status": "Closed",
+    "customer": "Emberly Fashion",
+    "severity": "S4",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-west1"
+    },
+    "opened_at": "2025-11-22T10:00:00Z",
+    "closed_at": "2025-11-22T12:00:00Z",
+    "problem_statement": "Dashboard shows no data for today even though our syncs ran.",
+    "tsr_notes": "Project timezone UTC, users in UTC-8; 'today' window empty until 16:00 local.",
+    "error_signatures": [],
+    "root_cause": "Timezone mismatch.",
+    "resolution": "Set project timezone to America/Los_Angeles.",
+    "resolution_type": "customer_config",
+    "resolution_verified": true,
+    "linked_bug": null,
+    "linked_playbook": "PB-120",
+    "tags": [
+      "dashboard",
+      "no data"
+    ]
+  },
+  {
+    "case_id": "CASE-9015",
+    "status": "Closed",
+    "customer": "Driftwood Games",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Public API",
+    "version": "4.1.3",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-central1"
+    },
+    "opened_at": "2026-05-02T16:00:00Z",
+    "closed_at": "2026-06-16T10:00:00Z",
+    "problem_statement": "Our integration gets flooded with 429 errors when we submit jobs at the top of the hour.",
+    "tsr_notes": "Retry-After missing, SDK retries immediately: BUG-3198. Customer also over quota at peak.",
+    "error_signatures": [
+      "429 RESOURCE_EXHAUSTED"
+    ],
+    "root_cause": "Quota burst + BUG-3198.",
+    "resolution": "Added jittered backoff; upgraded to 4.1.4.",
+    "resolution_type": "confirmed_fix",
+    "resolution_verified": true,
+    "linked_bug": "BUG-3198",
+    "linked_playbook": "PB-121",
+    "tags": [
+      "api",
+      "429"
+    ]
+  },
+  {
+    "case_id": "CASE-9040",
+    "status": "Closed",
+    "customer": "Helix Biolabs",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Storage Connector",
+    "version": "4.1.4",
+    "environment": {
+      "deployment": "hybrid",
+      "region": "us-central1",
+      "node_os": "Ubuntu 22.04"
+    },
+    "opened_at": "2026-06-15T09:00:00Z",
+    "closed_at": "2026-06-19T10:00:00Z",
+    "problem_statement": "Uploading our 20GB genome files to the bucket takes all night now.",
+    "tsr_notes": "multipart_threshold_mb set to 4096 -> overflow -> single stream. Filed BUG-3107.",
+    "error_signatures": [
+      "UploadPlanner: strategy=SINGLE_STREAM size=21474836480"
+    ],
+    "root_cause": "BUG-3107.",
+    "resolution": "Set threshold 512. Upload time 7h -> 50min.",
+    "resolution_type": "workaround",
+    "resolution_verified": true,
+    "linked_bug": "BUG-3107",
+    "linked_playbook": "PB-125",
+    "tags": [
+      "upload",
+      "slow"
+    ]
+  },
+  {
+    "case_id": "CASE-8960",
+    "status": "Closed",
+    "customer": "Juniper Analytics",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.2",
+    "environment": {
+      "deployment": "managed",
+      "region": "us-east1"
+    },
+    "opened_at": "2026-02-18T08:00:00Z",
+    "closed_at": "2026-03-04T08:00:00Z",
+    "problem_statement": "The weekly report email arrived with an empty attachment, 0 KB.",
+    "tsr_notes": "Could not reproduce. Customer re-sent manually. TSR comment: 'maybe mail server stripped it?'. Linked BUG-3015.",
+    "error_signatures": [
+      "Mailer: attachment size=0"
+    ],
+    "root_cause": "Unknown (speculative: customer mail server).",
+    "resolution": "Closed after manual resend; no root cause.",
+    "resolution_type": "unverified",
+    "resolution_verified": false,
+    "linked_bug": "BUG-3015",
+    "linked_playbook": null,
+    "tags": [
+      "scheduled report",
+      "email"
+    ]
+  },
+  {
+    "case_id": "CASE-8999",
+    "status": "Closed",
+    "customer": "Marisol Foods",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Reports",
+    "version": "4.1.3",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west1"
+    },
+    "opened_at": "2026-04-01T07:00:00Z",
+    "closed_at": "2026-04-20T07:00:00Z",
+    "problem_statement": "Monday report email had a blank file attached.",
+    "tsr_notes": "Asked for render/mailer logs; customer could not provide in time. Closed. Linked BUG-3015.",
+    "error_signatures": [],
+    "root_cause": "Unknown.",
+    "resolution": "Closed without fix.",
+    "resolution_type": "no_response",
+    "resolution_verified": false,
+    "linked_bug": "BUG-3015",
+    "linked_playbook": "PB-127",
+    "tags": [
+      "scheduled report"
+    ]
+  },
+  {
+    "case_id": "CASE-8400",
+    "status": "Closed",
+    "customer": "Ironbridge Manufacturing",
+    "severity": "S3",
+    "product": "CirrusFlow",
+    "component": "Agent",
+    "version": "3.8.5",
+    "environment": {
+      "deployment": "self-hosted",
+      "node_os": "Windows Server 2016"
+    },
+    "opened_at": "2025-06-20T10:00:00Z",
+    "closed_at": "2025-07-01T10:00:00Z",
+    "problem_statement": "The Cirrus agent on our file server slowly eats memory until the server needs a reboot every week or two.",
+    "tsr_notes": "Handle leak BUG-2299 (Won't Fix, 3.8 EOL). Advised scheduled restart and migration to 4.x gateway.",
+    "error_signatures": [
+      "CirrusAgent.exe private bytes > 2GB"
+    ],
+    "root_cause": "BUG-2299.",
+    "resolution": "Weekly scheduled restart; migration to 4.0 planned.",
+    "resolution_type": "workaround",
+    "resolution_verified": true,
+    "linked_bug": "BUG-2299",
+    "linked_playbook": null,
+    "tags": [
+      "memory",
+      "agent",
+      "eol"
+    ]
+  },
+  {
+    "case_id": "CASE-9071",
+    "status": "Closed",
+    "customer": "Tessellate Bank",
+    "severity": "S2",
+    "product": "CirrusFlow",
+    "component": "Pipelines",
+    "version": "4.2.0",
+    "environment": {
+      "deployment": "managed",
+      "region": "europe-west2"
+    },
+    "opened_at": "2026-11-26T09:00:00Z",
+    "closed_at": "2026-11-28T09:00:00Z",
+    "problem_statement": "Row counts in the warehouse are lower than in the source for yesterday's load, no errors anywhere.",
+    "tsr_notes": "Could not find errors. Suggested it was late-arriving data. Customer re-ran load and counts matched. NOTE added 2026-12-02: may be BUG-3240 (source added column on 2026-11-25).",
+    "error_signatures": [
+      "rows_filtered spike with filter=none"
+    ],
+    "root_cause": "Speculative: late-arriving data. Possibly BUG-3240.",
+    "resolution": "Re-run of load; not root-caused.",
+    "resolution_type": "unverified",
+    "resolution_verified": false,
+    "linked_bug": null,
+    "linked_playbook": null,
+    "tags": [
+      "data loss",
+      "row count"
+    ]
+  }
+]
