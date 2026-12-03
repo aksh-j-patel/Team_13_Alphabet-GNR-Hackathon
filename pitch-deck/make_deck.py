@@ -7,20 +7,30 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 
 OUT = sys.argv[1]
 
-INK = RGBColor(0x0F, 0x1B, 0x2D)
-PAPER = RGBColor(0xF5, 0xF3, 0xEE)
-PAPER2 = RGBColor(0xE8, 0xE4, 0xDA)
-CARD = RGBColor(0xFB, 0xFA, 0xF7)
-CARD_D = RGBColor(0x1A, 0x2A, 0x42)
-LINE_D = RGBColor(0x2E, 0x43, 0x66)
-BLUE = RGBColor(0x24, 0x56, 0xC9)
-AMBER = RGBColor(0xE8, 0x91, 0x3A)
-AMBER_INK = RGBColor(0x9A, 0x4A, 0x0E)
-WARN_BG = RGBColor(0xFB, 0xEB, 0xDD)
-BODY = RGBColor(0x3E, 0x4A, 0x5C)
-BODY_D = RGBColor(0xBF, 0xCB, 0xDC)
-LINE = RGBColor(0xCF, 0xC9, 0xBC)
-GREEN_INK = RGBColor(0x1E, 0x6B, 0x3A)
+# Colour key used across the deck:
+#   BLUE   = how the system works / key info
+#   GREEN  = verified, good result, pass
+#   ORANGE = warning, risk, guardrail
+#   GREY   = neutral text and lines
+INK = RGBColor(0x1F, 0x29, 0x37)        # main text
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+PAPER = RGBColor(0xFF, 0xFF, 0xFF)      # slide background
+PAPER2 = RGBColor(0xF3, 0xF6, 0xFA)     # alternate background
+SOFT = RGBColor(0xEA, 0xF1, 0xFE)       # light blue background (key slides)
+CARD = RGBColor(0xFF, 0xFF, 0xFF)
+CARD_D = RGBColor(0xFF, 0xFF, 0xFF)
+LINE_D = RGBColor(0xBF, 0xD3, 0xF5)
+BLUE = RGBColor(0x1D, 0x4E, 0xD8)
+BLUE_BG = RGBColor(0xDB, 0xE8, 0xFE)
+AMBER = RGBColor(0xF5, 0x9E, 0x0B)      # orange bars
+AMBER_INK = RGBColor(0xB4, 0x45, 0x09)  # orange text
+WARN_BG = RGBColor(0xFF, 0xF4, 0xE5)
+GREEN = RGBColor(0x16, 0xA3, 0x4A)
+GREEN_INK = RGBColor(0x15, 0x6B, 0x34)
+GREEN_BG = RGBColor(0xE8, 0xF7, 0xEE)
+BODY = RGBColor(0x4B, 0x55, 0x63)
+BODY_D = RGBColor(0x4B, 0x55, 0x63)
+LINE = RGBColor(0xD1, 0xD5, 0xDB)
 
 HEAD = "Segoe UI Semibold"
 TEXT = "Segoe UI"
@@ -92,17 +102,25 @@ def text(s, x, y, w, h, paras, size=18, color=INK, font=TEXT, bold=False,
 
 
 def eyebrow(s, t, dark=False, y=0.75):
-    text(s, M, y, W, 0.35, t.upper(), size=13, color=AMBER if dark else BLUE, font=MONO, bold=True)
+    text(s, M, y, W, 0.35, t.upper(), size=13, color=BLUE, font=MONO, bold=True)
 
 
 def title(s, t, dark=False, y=1.1, size=34):
-    text(s, M, y, W, 1.0, t, size=size, color=PAPER if dark else INK, font=HEAD, spacing=1.0)
+    text(s, M, y, W, 1.0, t, size=size, color=INK, font=HEAD, spacing=1.0)
 
 
 def footer(s, dark=False):
     c = BODY_D if dark else BODY
     text(s, M, 6.95, 8, 0.3, "Team 13 · Case & Precedent Finder", size=11, color=c)
     text(s, 13.333 - M - 1, 6.95, 1, 0.3, str(page[0]), size=11, color=c, align=PP_ALIGN.RIGHT)
+    legend(s)
+
+
+def legend(s, x=6.6, y=6.97):
+    for i, (col, lbl) in enumerate([(BLUE, "How it works"), (GREEN, "Verified / good"), (AMBER, "Warning / risk")]):
+        xx = x + i * 1.55
+        box(s, xx, y + 0.05, 0.16, 0.16, fill=col, radius=0.3)
+        text(s, xx + 0.24, y, 1.3, 0.3, lbl, size=10.5, color=BODY)
 
 
 def notes(s, t):
@@ -120,12 +138,12 @@ def card(s, x, y, w, h, tag, head, body, dark=False, fill=None, line=None, tagc=
     yy = y + 0.28
     if tag:
         text(s, x + 0.3, yy, w - 0.6, 0.3, tag, size=12, font=MONO, bold=True,
-             color=tagc or (AMBER if dark else BLUE))
+             color=tagc or BLUE)
         yy += 0.38
     if head:
         n = lines(head, w - 0.6, headsize, 0.56)
         hh = n * headsize * 1.05 * 1.22 / 72
-        text(s, x + 0.3, yy, w - 0.6, hh, head, size=headsize, font=HEAD, color=PAPER if dark else INK, spacing=1.05)
+        text(s, x + 0.3, yy, w - 0.6, hh, head, size=headsize, font=HEAD, color=INK, spacing=1.05)
         yy += hh + 0.12
     text(s, x + 0.3, yy, w - 0.6, h - (yy - y) - 0.2, body, size=bodysize, color=BODY_D if dark else BODY, spacing=1.2)
 
@@ -136,15 +154,16 @@ def arrow(s, x, y, w=0.38, h=0.24, c=BLUE):
 
 
 # 1 Cover --------------------------------------------------------------
-s = new(INK)
-text(s, M, 0.8, W, 0.4, "TEAM 13 · ALPHABET AI HACKATHON · AHMEDABAD", size=14, color=AMBER, font=MONO, bold=True)
-text(s, M, 1.5, 10.5, 2.1, "Case & Precedent Finder", size=66, color=PAPER, font=HEAD, spacing=0.95)
+s = new(SOFT)
+text(s, M, 0.8, W, 0.4, "TEAM 13 · ALPHABET AI HACKATHON · AHMEDABAD", size=14, color=BLUE, font=MONO, bold=True)
+text(s, M, 1.5, 10.5, 2.1, "Case & Precedent Finder", size=66, color=INK, font=HEAD, spacing=0.95)
 text(s, M, 4.1, 10.2, 1.4,
      "AI-assisted support triage that tells a support rep what has been solved before, who is working on it right now, and which fix is safe on this customer’s version.",
      size=21, color=BODY_D, spacing=1.25)
 text(s, M, 6.55, 9, 0.4, "Prototype · architecture & coverage matrix · measured on 36 held-out tickets", size=14, color=BODY_D)
 text(s, 13.333 - M - 3, 6.55, 3, 0.4, "3 Dec 2026", size=14, color=BODY_D, font=MONO, align=PP_ALIGN.RIGHT)
-box(s, M, 3.8, 1.2, 0.06, fill=AMBER)
+box(s, M, 3.8, 1.2, 0.06, fill=BLUE)
+legend(s, x=M, y=5.6)
 notes(s, "Open with the promise: a TSR opens a ticket and in seconds sees past fixes, live peer cases, known bugs and playbooks, ranked, version-aware, each with a reason. All data is synthetic, for a fictional product called CirrusFlow.")
 
 # 2 Problem ------------------------------------------------------------
@@ -168,16 +187,16 @@ footer(s)
 notes(s, "From the brief: the Precedent Discovery Bottleneck. Three questions, four tools, and three ways it goes wrong.")
 
 # 3 Vocabulary gap statement -------------------------------------------
-s = new(BLUE)
-text(s, M, 0.75, W, 0.35, "THE HARDEST PART", size=13, color=PAPER, font=MONO, bold=True)
-text(s, M, 1.6, 5.4, 0.4, "THE CUSTOMER WRITES", size=13, color=RGBColor(0xDC, 0xE5, 0xF7), font=MONO, bold=True)
+s = new(SOFT)
+text(s, M, 0.75, W, 0.35, "THE HARDEST PART", size=13, color=BLUE, font=MONO, bold=True)
+text(s, M, 1.6, 5.4, 0.4, "THE CUSTOMER WRITES", size=13, color=BODY, font=MONO, bold=True)
 text(s, M, 2.05, 5.4, 2.4, "“Big monthly reports just spin when we download them as a spreadsheet.”",
-     size=30, color=PAPER, font=HEAD, spacing=1.1)
-text(s, 7.1, 1.6, 5.4, 0.4, "THE BUG RECORD SAYS", size=13, color=RGBColor(0xDC, 0xE5, 0xF7), font=MONO, bold=True)
-text(s, 7.1, 2.05, 5.4, 2.4, "BUG-2871: “Thread-pool starvation in CSV serializer.”", size=30, color=PAPER, font=HEAD, spacing=1.1)
-box(s, 6.55, 1.6, 0.03, 2.9, fill=RGBColor(0x7F, 0x9C, 0xE0))
+     size=30, color=INK, font=HEAD, spacing=1.1)
+text(s, 7.1, 1.6, 5.4, 0.4, "THE BUG RECORD SAYS", size=13, color=BODY, font=MONO, bold=True)
+text(s, 7.1, 2.05, 5.4, 2.4, "BUG-2871: “Thread-pool starvation in CSV serializer.”", size=30, color=INK, font=HEAD, spacing=1.1)
+box(s, 6.55, 1.6, 0.03, 2.9, fill=BLUE)
 text(s, M, 5.0, W, 1.4, "Almost no shared words. Keyword search misses it; our engine links them through shared failure concepts.",
-     size=26, color=PAPER, font=HEAD, spacing=1.15)
+     size=26, color=BLUE, font=HEAD, spacing=1.15)
 notes(s, "This is acceptance scenario 1 in miniature (CASE-9102). ‘Spins forever’ and ‘thread-pool starvation’ both map to the concept ‘stall’ in our ontology.")
 
 # 4 Solution: three stages ---------------------------------------------
@@ -192,10 +211,10 @@ for i, (k, h, b) in enumerate(stages):
     card(s, x, 2.1, cw, 3.6, k, h, b, bodysize=15)
     if i < 2:
         arrow(s, x + cw + 0.01, 3.9, 0.33, 0.22)
-box(s, M, 5.95, W, 0.75, fill=INK, radius=0.15)
+box(s, M, 5.95, W, 0.75, fill=GREEN_BG, line=GREEN, radius=0.15)
 text(s, M + 0.35, 5.95, W - 0.7, 0.75,
-     [[("Human in the loop: ", {"bold": True, "color": AMBER, "font": HEAD}),
-       ("the reply draft can be copied only after the TSR ticks “reviewed”. Nothing is ever sent to a customer.", {"color": PAPER})]],
+     [[("Human in the loop: ", {"bold": True, "color": GREEN_INK, "font": HEAD}),
+       ("the reply draft can be copied only after the TSR ticks “reviewed”. Nothing is ever sent to a customer.", {"color": INK})]],
      size=17, anchor=MSO_ANCHOR.MIDDLE)
 footer(s)
 notes(s, "Maps one-to-one to the brief’s three-stage triage lifecycle. Point at the human-in-the-loop bar: this respects the non-goal of autonomous replies.")
@@ -213,10 +232,10 @@ sw = (W - 4 * 0.42) / 5
 for i, (k, h, b) in enumerate(steps):
     x = M + i * (sw + 0.42)
     hl = i == 4
-    box(s, x, 2.05, sw, 2.65, fill=INK if hl else CARD, line=INK if hl else LINE, radius=0.07)
-    text(s, x + 0.2, 2.25, sw - 0.4, 0.3, k, size=13, font=MONO, bold=True, color=AMBER if hl else BLUE)
-    text(s, x + 0.2, 2.6, sw - 0.4, 0.9, h, size=16, font=HEAD, color=PAPER if hl else INK, spacing=1.05)
-    text(s, x + 0.2, 3.45, sw - 0.4, 1.2, b, size=12.5, color=BODY_D if hl else BODY, spacing=1.2)
+    box(s, x, 2.05, sw, 2.65, fill=BLUE_BG if hl else CARD, line=BLUE if hl else LINE, radius=0.07)
+    text(s, x + 0.2, 2.25, sw - 0.4, 0.3, k, size=13, font=MONO, bold=True, color=BLUE)
+    text(s, x + 0.2, 2.6, sw - 0.4, 0.9, h, size=16, font=HEAD, color=INK, spacing=1.05)
+    text(s, x + 0.2, 3.45, sw - 0.4, 1.2, b, size=12.5, color=BODY, spacing=1.2)
     if i < 4:
         arrow(s, x + sw + 0.06, 3.28, 0.3, 0.2)
 layers = [("TSR Triage Interface", "Intake, signals, four lanes, bench, feedback"),
@@ -247,14 +266,14 @@ gw = (W - 2 * 0.3) / 3
 for i, (k, h, b) in enumerate(rk):
     x = M + (i % 3) * (gw + 0.3)
     y = 2.0 + (i // 3) * 2.45
-    card(s, x, y, gw, 2.3, k, h, b, bodysize=13.5, tagc=BLUE if k == "RELEVANCE" else AMBER_INK)
+    card(s, x, y, gw, 2.3, k, h, b, bodysize=13.5, tagc=BLUE if k == "RELEVANCE" else GREEN_INK)
 footer(s)
 notes(s, "No embedding API in the prototype page, so a hand-built concept ontology plus BM25 stands in. In production Gemini embeddings on Vertex AI replace the ontology.")
 
 # 7 Guardrails ---------------------------------------------------------
-s = new(INK)
-eyebrow(s, "Guardrails", dark=True)
-title(s, "It refuses to invent a fix", dark=True)
+s = new(PAPER2)
+eyebrow(s, "Guardrails")
+title(s, "It refuses to invent a fix")
 gr = [("Version mismatch", "Older-version precedents flagged with the gap shown"),
       ("Harmful on this version", "e.g. PB-131’s flag was removed in 4.2.0: blocked"),
       ("Already fixed upstream", "Bug fixed in a later release → upgrade advice"),
@@ -267,10 +286,11 @@ gr = [("Version mismatch", "Older-version precedents flagged with the gap shown"
 for i, (h, b) in enumerate(gr):
     x = M + (i % 3) * (gw + 0.3)
     y = 2.25 + (i // 3) * 1.45
-    box(s, x, y, gw, 1.25, fill=CARD_D, line=LINE_D, radius=0.08)
-    text(s, x + 0.28, y + 0.2, gw - 0.5, 0.35, h, size=16, font=HEAD, color=PAPER)
+    box(s, x, y, gw, 1.25, fill=CARD, line=LINE, radius=0.08)
+    box(s, x, y + 0.15, 0.07, 0.95, fill=AMBER)
+    text(s, x + 0.28, y + 0.2, gw - 0.5, 0.35, h, size=16, font=HEAD, color=AMBER_INK)
     text(s, x + 0.28, y + 0.6, gw - 0.5, 0.6, b, size=13.5, color=BODY_D)
-footer(s, dark=True)
+footer(s)
 notes(s, "Guardrails carry 20% of the score. Highlight ‘harmful on this version’ and ‘novel issue’: below 40% confidence for a verified fix the assistant offers diagnostic playbooks only.")
 
 
@@ -278,9 +298,9 @@ notes(s, "Guardrails carry 20% of the score. Highlight ‘harmful on this versio
 def demo(n, label, ticket_meta, quote, hits, outcome, note_txt):
     s = new()
     eyebrow(s, f"Acceptance scenario {n} · {label}")
-    box(s, M, 1.2, W, 1.85, fill=INK, radius=0.08)
-    text(s, M + 0.4, 1.36, W - 0.8, 0.3, ticket_meta, size=13, font=MONO, color=AMBER)
-    text(s, M + 0.4, 1.74, W - 0.8, 1.2, quote, size=19, font=HEAD, color=PAPER, spacing=1.1)
+    box(s, M, 1.2, W, 1.85, fill=PAPER2, line=LINE, radius=0.08)
+    text(s, M + 0.4, 1.36, W - 0.8, 0.3, ticket_meta, size=13, font=MONO, color=BODY)
+    text(s, M + 0.4, 1.74, W - 0.8, 1.2, quote, size=19, font=HEAD, color=INK, spacing=1.1)
     hw = (W - 0.3 * (len(hits) - 1)) / len(hits)
     for i, (tag, hid, why, warn) in enumerate(hits):
         x = M + i * (hw + 0.3)
@@ -288,8 +308,8 @@ def demo(n, label, ticket_meta, quote, hits, outcome, note_txt):
         text(s, x + 0.25, 3.48, hw - 0.5, 0.3, tag, size=12, font=MONO, bold=True, color=AMBER_INK if warn else BLUE)
         text(s, x + 0.25, 3.82, hw - 0.5, 0.4, hid, size=16, font=MONO, bold=True, color=INK)
         text(s, x + 0.25, 4.3, hw - 0.5, 1.4, why, size=13.5, color=BODY, spacing=1.2)
-    box(s, M, 5.95, 0.06, 0.7, fill=BLUE)
-    text(s, M + 0.25, 5.95, W - 0.3, 0.75, outcome, size=17, font=HEAD, color=INK, anchor=MSO_ANCHOR.MIDDLE, spacing=1.15)
+    box(s, M, 5.95, 0.06, 0.7, fill=GREEN)
+    text(s, M + 0.25, 5.95, W - 0.3, 0.75, outcome, size=17, font=HEAD, color=GREEN_INK, anchor=MSO_ANCHOR.MIDDLE, spacing=1.15)
     footer(s)
     notes(s, note_txt)
 
@@ -322,22 +342,22 @@ demo(3, "version & novel-issue guardrail", "CASE-9107 · Console & SSO · versio
      "The key moment: the most similar-looking fix is actively harmful on this version, and the engine says so.")
 
 # 11 Results -----------------------------------------------------------
-s = new(INK)
-eyebrow(s, "Measured results · blind held-out set", dark=True)
-title(s, "Honest numbers on tickets we never tuned on", dark=True)
+s = new(PAPER)
+eyebrow(s, "Measured results · blind held-out set")
+title(s, "Honest numbers on tickets we never tuned on")
 stats = [("19/20", "blind tickets fully pass", "Was 12/20 before the trap fixes"),
          ("97.1%", "retrieval hit@3", "Correct record in the top 3, all four sources"),
          ("100%", "guardrail checks", "Was 87.3% before the trap fixes")]
 for i, (big, lbl, sub) in enumerate(stats):
     x = M + i * (cw + 0.35)
-    box(s, x, 2.6, cw, 0.05, fill=AMBER)
-    text(s, x, 2.85, cw, 1.4, big, size=80, font=HEAD, color=PAPER, spacing=0.9)
-    text(s, x, 4.25, cw, 0.4, lbl, size=19, font=HEAD, color=PAPER)
+    box(s, x, 2.6, cw, 0.05, fill=GREEN)
+    text(s, x, 2.85, cw, 1.4, big, size=80, font=HEAD, color=GREEN_INK, spacing=0.9)
+    text(s, x, 4.25, cw, 0.4, lbl, size=19, font=HEAD, color=INK)
     text(s, x, 4.7, cw, 0.7, sub, size=14, color=BODY_D)
 text(s, M, 5.75, W, 0.9,
      "Protocol: 8 tuning tickets (weights set here), 16 dev tickets, 20 blind tickets written and frozen before tuning and never inspected individually. Retrieval barely moved; the gain came from guardrails.",
      size=14, color=BODY_D, spacing=1.25)
-footer(s, dark=True)
+footer(s)
 notes(s, "Lead with the blind number, not the tuning 8/8. Per source on blind: bugs, playbooks and resolved cases 100% hit@3, active cases 85.7%. Reproduce with node eval/run_eval.js.")
 
 # 12 Coverage matrix ---------------------------------------------------
@@ -363,9 +383,9 @@ for hi, part in enumerate(halves):
     for ci, h in enumerate(["ID", "Trap", "Pass"]):
         c = tbl.cell(0, ci)
         c.text = h
-        c.fill.solid(); c.fill.fore_color.rgb = INK
+        c.fill.solid(); c.fill.fore_color.rgb = BLUE
         f = c.text_frame.paragraphs[0].runs[0].font
-        f.size = Pt(13); f.bold = True; f.color.rgb = PAPER; f.name = HEAD
+        f.size = Pt(13); f.bold = True; f.color.rgb = WHITE; f.name = HEAD
     for ri, (tid, trap, ps) in enumerate(part, start=1):
         for ci, v in enumerate([tid, trap, ps]):
             c = tbl.cell(ri, ci)
@@ -374,7 +394,7 @@ for hi, part in enumerate(halves):
             c.margin_top = c.margin_bottom = Inches(0.04)
             f = c.text_frame.paragraphs[0].runs[0].font
             f.size = Pt(13); f.name = MONO if ci != 1 else TEXT
-            f.color.rgb = AMBER_INK if (ci == 2 and ps == "2/3") else INK
+            f.color.rgb = (AMBER_INK if ps == "2/3" else GREEN_INK) if ci == 2 else INK
             f.bold = ci == 2
 text(s, M, 6.0, W, 0.75,
      "Pass = held-out tickets fully passing. Guardrail checks were 100% on every trap. T3 miss: one of three true peer cases ranked 4th; the live-incident alert still fired.",
@@ -407,33 +427,23 @@ cols = [("PROTOTYPE TODAY", "Runs now", "• TSR console in the browser; engine 
         ("PRODUCTION", "Google Cloud", "• Gemini embeddings on Vertex AI replace the ontology + BM25\n• Gemini writes rationales grounded in retrieved records only\n• Keys in Secret Manager, never in files\n• Connect to the real ticketing, bug and runbook systems")]
 for i, (k, h, b) in enumerate(cols):
     x = M + i * (cw + 0.35)
-    card(s, x, 2.0, cw, 4.75, k, h, b, bodysize=14, dark=False, fill=INK if i == 2 else None, line=INK if i == 2 else None,
-         tagc=AMBER if i == 2 else None)
-    if i == 2:
-        # recolour text for dark card
-        for shp in list(s.shapes)[-3:]:
-            if shp.has_text_frame:
-                for p in shp.text_frame.paragraphs:
-                    for r in p.runs:
-                        if r.font.color.rgb == INK:
-                            r.font.color.rgb = PAPER
-                        elif r.font.color.rgb == BODY:
-                            r.font.color.rgb = BODY_D
+    card(s, x, 2.0, cw, 4.75, k, h, b, bodysize=14, dark=False, fill=BLUE_BG if i == 2 else None, line=BLUE if i == 2 else None,
+         tagc=BLUE)
 footer(s)
 notes(s, "The brief asks for existing foundation models with retrieval, not training: Gemini on Vertex AI is the production step. Nothing here requires training a model.")
 
 # 15 Close -------------------------------------------------------------
-s = new(INK)
-text(s, M, 0.8, W, 0.4, "NEXT STEPS", size=14, color=AMBER, font=MONO, bold=True)
-text(s, M, 1.5, 11, 1.6, "Every ticket opens with its precedents already found.", size=48, color=PAPER, font=HEAD, spacing=1.0)
+s = new(SOFT)
+text(s, M, 0.8, W, 0.4, "NEXT STEPS", size=14, color=BLUE, font=MONO, bold=True)
+text(s, M, 1.5, 11, 1.6, "Every ticket opens with its precedents already found.", size=48, color=INK, font=HEAD, spacing=1.0)
 nx = [("1", "Pilot on real, anonymised tickets", "Measure triage time and hit@3 against today’s search."),
       ("2", "Swap in Gemini embeddings", "Vertex AI retrieval behind the same guardrails and tests."),
       ("3", "Close the feedback loop", "Confirmed fixes and flagged gaps feed playbook and bug owners.")]
 for i, (k, h, b) in enumerate(nx):
     x = M + i * (cw + 0.35)
-    box(s, x, 3.9, cw, 0.05, fill=AMBER)
-    text(s, x, 4.1, cw, 0.3, k, size=13, font=MONO, bold=True, color=AMBER)
-    text(s, x, 4.45, cw, 0.8, h, size=20, font=HEAD, color=PAPER, spacing=1.05)
+    box(s, x, 3.9, cw, 0.05, fill=BLUE)
+    text(s, x, 4.1, cw, 0.3, k, size=13, font=MONO, bold=True, color=BLUE)
+    text(s, x, 4.45, cw, 0.8, h, size=20, font=HEAD, color=INK, spacing=1.05)
     text(s, x, 5.3, cw, 0.8, b, size=14.5, color=BODY_D)
 text(s, M, 6.55, W, 0.4, "Thank you · Team 13 · Questions?", size=16, color=BODY_D, font=HEAD)
 notes(s, "Close on the vision and the three concrete next steps, then go to live demo or Q&A.")

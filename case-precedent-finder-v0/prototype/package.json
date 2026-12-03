@@ -3,13 +3,13 @@
   "private": true,
   "description": "Precedent Finder prototype with an optional LLM precedent path (USE_LLM).",
   "scripts": {
-    "start": "node server.js",
-    "models": "node scripts/list_models.js",
-    "verify": "node scripts/verify_llm.js",
+    "start": "node --use-system-ca server.js",
+    "models": "node --use-system-ca scripts/list_models.js",
+    "verify": "node --use-system-ca scripts/verify_llm.js",
     "test": "node --test test/*.test.js",
     "eval": "node eval/run_eval.js"
   },
-  "engines": { "node": ">=20.12" },
+  "engines": { "node": ">=22.15" },
   "dependencies": {
     "openai": "7.57.0"
   }
